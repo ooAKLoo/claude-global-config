@@ -12,6 +12,7 @@
 |------|------|----------|
 | 设计系统 | `~/.claude/docs/design-system.md` | 生成任何 UI / 前端代码时 |
 | 动效规范 | `~/.claude/docs/motion.md` | 生成含交互状态切换的 UI 时（Tab、按钮组、弹出等） |
+| UI 映射表 | `~/.claude/docs/ui-map.md` | 新建项目需要 SectionLabel click-to-copy 时，或用户粘贴了 `[组件名] 描述 — 路径` 格式的内容时 |
 
 ---
 
