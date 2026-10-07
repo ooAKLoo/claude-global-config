@@ -33,3 +33,5 @@ ln -sf ~/claude-global-config/docs ~/.claude/docs
 2. 在 `CLAUDE.md` 的规范索引表中加一行
 3. 推送到 GitHub
 4. 各设备 `git pull` 即可同步
+
+Git 提交规范统一写在 `CLAUDE.md`，不再另建 `rules/git-commit-message.md`。局域网主机的执行摘要也在入口；身份、服务与凭据定位只查 `~/.codex/memories/lan_gpu_server.md`。项目约束留在各仓根目录及确有专属规则的子项目。
