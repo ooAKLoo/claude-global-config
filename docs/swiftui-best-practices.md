@@ -28,7 +28,7 @@
 ### 先拿基线和调用栈，不要猜
 - **做法**：给关键交互（首页滚动、翻页、推送更新时的整页刷新）写默认跳过的基准测试，用环境变量开启，在 Release 配置下跑（`ENABLE_TESTABILITY=YES`）。卡顿时让基准循环推送更新，同时 `sample <pid> 5` 抓调用栈，按 App 自己的帧聚合，看哪个 `body` 或函数最热。改完再跑一遍，对比前后数字。
 - **原因**：靠读代码猜，常常改了不热的地方。下面「文案」「TimelineView」「写同样的值」三条，都是只有看调用栈才会发现的问题。
-- **出处**：守夜 iOS，2026-12-11 产物页翻页卡顿。`iOS/Tests/*BenchmarkTests.swift`，开关 `TEST_RUNNER_TICK_BENCH=1`，采样开关 `TEST_RUNNER_TICK_BENCH_SAMPLE=1`。
+- **出处**：守夜 iOS `5a0e599`（2026-12-11 产物页翻页卡顿）。`iOS/Tests/*BenchmarkTests.swift`，开关 `TEST_RUNNER_TICK_BENCH=1`，采样开关 `TEST_RUNNER_TICK_BENCH_SAMPLE=1`。
 
 ## 视图失效与重算
 
@@ -63,12 +63,12 @@
   }
   ```
 - **原因**：Observation 按属性追踪，页面读了 store 的某个属性，这个属性一变整页就重算，哪怕变的部分和页面无关。重算时 `TabView` 或分页滚动可能被打断，表现为翻页卡顿。Feed 只让这个空视图重算，页面不动。
-- **出处**：守夜 iOS 2026-12-11 产物页和查看页（`ArtifactGroupsFeed`、`ViewerLookupFeed`）。
+- **出处**：守夜 iOS `5a0e599` 产物页和查看页（`ArtifactGroupsFeed`、`ViewerLookupFeed`）。
 
 ### `@Observable` 只在值真的变化时写
 - **做法**：会被每条事件调用的 setter 先比较再写：`if connection != .online { connection = .online }`。
 - **原因**：`@Observable` 不会去掉重复写入，写同样的值也会通知所有读这个属性的视图。
-- **出处**：守夜 iOS `markOnline()`，2026-12-11 调用栈采样时发现。
+- **出处**：守夜 iOS `5a0e599`（`markOnline()`），调用栈采样时发现。
 
 ## 动画与时间
 
@@ -81,7 +81,7 @@
 ### `TimelineView` 起点固定
 - **做法**：`@State private var tickStart = Date()`，然后写 `TimelineView(.periodic(from: tickStart, by: 15))`。
 - **原因**：写 `.now` 的话，外层每次刷新都会生成新的时间表，`ctx.date` 跟着变，按值比较的子视图永远不相等，整屏的「多久以前」都要重算。
-- **出处**：守夜 iOS 产物页，2026-12-11 调用栈采样时发现。
+- **出处**：守夜 iOS `5a0e599`（产物页），调用栈采样时发现。
 
 ## 列表
 
@@ -123,7 +123,7 @@
 ### 热路径上的本地化取词
 - **做法**：App 内切换界面语言时，先缓存对应 `.lproj` 的 `Bundle`，取词写 `String(localized: resource.defaultValue, table: resource.table, bundle: lprojBundle, locale: locale)`，并用测试核对结果和旧写法逐字相同。
 - **原因**：给 `LocalizedStringResource` 设 `locale` 再调用 `String(localized:)`，每次都会从磁盘重读文案表，一次几十到上百微秒。列表刷新时主线程连续调用几百次就会掉帧。
-- **出处**：守夜 `RemoteKit/Localization.swift` 与 `UITextLookupTests`，2026-12-11 调用栈采样时发现。
+- **出处**：守夜 `5a0e599`（`RemoteKit/Localization.swift` 与 `UITextLookupTests`），调用栈采样时发现。
 
 ## 资源加载
 
