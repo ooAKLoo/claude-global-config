@@ -12,6 +12,8 @@
 4. AppleScript 控制「终端」或 iTerm2：批量读取窗口 ID，跳过 `missing value`；只认仍有进程的标签页。（§自动化）
 5. AppleScript 遇到瞬时错误，按短间隔补试一两次，补试前重新核对目标，总时长不超过原定期限。（§自动化）
 6. 涉及真实用户配置（钩子、设置文件）的安装逻辑，一律在临时目录里测试。（§安全）
+7. 本机 IPC 用 `interprocess` 的 Unix 域套接字时，先建 0700 目录再绑定，绑定后 chmod 0600 并校验对端 UID；macOS 上 `ListenerOptionsExt::mode` 不可用。（§安全）
+8. 在 Mac 上给 Tauri 交叉编译 Windows：`cargo xwin build` + 把 Rust 自带的 `rust-lld` 软链成 `lld-link`，加 `--features tauri/custom-protocol`，不经 `tauri build`。（§发版）
 
 ## I/O
 
@@ -40,3 +42,18 @@
 ## 安全
 
 - 改用户真实配置的逻辑（Claude / Codex 钩子、`settings.json`、`config.toml`），只在临时目录里测试。真实安装只能由用户在 App 里点按钮触发。钩子桥必须失败即放行：出任何异常都以退出码 0、无输出立即结束。（守夜 `AGENTS.md`）
+
+### 本机套接字只给当前用户
+- **做法**：用 `interprocess` 的本地套接字时，Unix 上先建好 0700 的专属目录再绑定，绑定后把套接字设为 0600，收发两端都校验对端的有效 UID。Windows 命名管道用只含当前用户的安全描述符。
+- **原因**：`ListenerOptionsExt::mode` 在 macOS 上返回 `Unsupported`，靠它设权限会静默失效。
+- **数据**：回归测试核对了目录和套接字权限，并确认第二个监听器抢不走端点。
+- **出处**：守夜 Desktop `4bca6ff`（`crates/core/src/hook_socket.rs`）。
+
+## 发版
+
+### 在 Mac 上交叉编译 Tauri 的 Windows 版
+- **做法**：`cargo install --locked cargo-xwin`；把 `$(rustc --print sysroot)/lib/rustlib/<host>/bin/rust-lld` **软链**成名为 `lld-link` 的文件放进 PATH，并把 Homebrew `llvm/bin`（`clang-cl`、`llvm-lib`，`ring` 要用）放进 PATH；先 `pnpm build` 出前端，再 `cargo xwin build -p <app> --release --target x86_64-pc-windows-msvc --features tauri/custom-protocol`。sidecar 用同样方式先编好，按 `<名字>-x86_64-pc-windows-msvc.exe` 放进 `src-tauri/binaries/`。没有 `makensis` 时只能发便携 zip。
+- **原因**：本机 Homebrew 装不了 lld/NSIS（要 `sudo chown /usr/local/libexec`）；写成 `rust-lld -flavor link` 的包装脚本不行，flavor 要靠 argv[0] 是 `lld-link` 才生效。`pnpm tauri build --runner cargo-xwin` 的 `beforeBuildCommand` 若用普通 cargo 编 sidecar，交叉编译会失败；绕开 CLI 时不加 `custom-protocol`，exe 会去连 devUrl 而不是内嵌前端。混着用两种方式构建后出现过宿主 proc-macro dylib 损坏（`mis-aligned LINKEDIT string pool`），删 `target/release` 重编即可。
+- **数据**：守夜 Desktop 冷编约 5 分钟，Tick.exe 20 MB，zip 8.5 MB。
+- **出处**：守夜 `Desktop/scripts/package-windows.sh`（`841ca24`，2026-12-11）。
+
