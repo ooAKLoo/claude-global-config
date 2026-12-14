@@ -9,6 +9,7 @@
 1. 元素有带 `both` / `forwards` 填充的进场动画时，不能再靠改 class 里的 `opacity` 把它藏起来；收起也用一段动画（或先把 animation 换掉）。（§动画）
 2. 输入框 `adjust-position="{{false}}"` 自己托起面板时，除了 `bindkeyboardheightchange`，还要在 `bindblur` / `bindconfirm` 里把键盘高度清零。（§键盘）
 3. lottie-web（含小程序 canvas 适配）用 `playSegments` 分段播时，结尾帧取 JSON 的 `op`，不要取 `totalFrames`；`autoplay: false` 时加载好要先 `goToAndStop(0, true)`，否则停帧图撤掉后是空画布。（§动画）
+4. 小图标（箭头、勾、叉）不要用竖线 + 旋转方框的 CSS 拼接，用一张 SVG（data URI 背景）画，按状态换颜色版本。（§图标）
 
 ## 动画
 
@@ -29,3 +30,11 @@
 - **做法**：`adjust-position="{{false}}"` 的输入框把键盘高度交给底部面板做托起时，同时绑定 `bindblur`、`bindconfirm`，失焦就把高度清零。
 - **原因**：真机上收起键盘后 `keyboardheightchange` 不一定再派发 `height: 0`，面板一直按键盘还在排版，正文溢出盖住底部按钮，按钮点不到。触发条件（机型 / 收起方式）**待实测**；同仓库留言面板早先也是靠失焦清零规避的。
 - **出处**：Lula 孩子资料面板改完小名保存按钮点不到，4ad8ced47（2026-12-12）。
+
+## 图标
+
+### rpx 拼接的小箭头尖角会缺一块
+- **做法**：按钮里的箭头、勾这类小图标写成一张 SVG（`stroke-linecap/linejoin: round`），作 data URI 背景放进 WXSS；不同状态（禁用灰、启用白）各放一份颜色版本，用 class 切换。
+- **原因**：竖线 + `border-top/left` 旋转 45° 的方框拼出来的箭头，rpx 换算成小数像素后两段各自取整，尖角处对不齐，真机上缺一角或错开一像素。
+- **出处**：Lula 绘本发送钮，ea51af3e9（2026-12-08）；12-14 对话式创作页沿用同一张 SVG。
+
