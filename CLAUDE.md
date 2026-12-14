@@ -17,6 +17,9 @@
 | SwiftUI（iOS / iPadOS / macOS 视图层） | `~/.claude/docs/swiftui-best-practices.md` |
 | Jetpack Compose、Compose Multiplatform、KMP 共享模块 | `~/.claude/docs/compose-kmp-best-practices.md` |
 | 桌面端（macOS AppKit / 菜单栏 App、Tauri、AppleScript 自动化） | `~/.claude/docs/desktop-best-practices.md` |
+| 微信小程序（WXML / WXSS / 组件 / 弹层） | `~/.claude/docs/miniapp-best-practices.md` |
+| Web 前端（含 iOS WKWebView / Safari 里跑的网页） | `~/.claude/docs/web-best-practices.md` |
+| 自绘图标与矢量资源（SVG 源图、iOS 资源、VectorDrawable、图标组件，跨平台）；抓取或缓存远程网站图标（favicon） | `~/.claude/docs/icon-best-practices.md` |
 
 - **实现前**：新写或大改列表、常驻页面、动画、手势、图片加载时，先读对应文件的「速查清单」，直接用里面的做法，不要先写出有问题的版本再来优化。委派 Codex 时，把适用的文件路径和相关条目写进任务契约的第 2 项。
 - **解决后沉淀**：修完一个性能或界面问题，满足下面三条，就在同一个任务里把它写进对应文件：
