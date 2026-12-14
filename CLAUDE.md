@@ -99,6 +99,6 @@
 - 4090 是多项目共享环境。进入仓库先读根 `AGENTS.md` 与相关 `CLAUDE.md`，使用该仓受版本控制的构建入口和研发配置，复用持久缓存；不要按历史会话临时重写构建脚本或无故清空缓存。项目入口索引见上述共享记录。
 - 去背景优先使用全局 `rmbg-lan` MCP；无 MCP 时按上述记忆中的动态发现与 HTTP 流程执行，不写死 IP、不在项目重复配置。
 
-- Lula / PaffPaff 的 master 构建和发布由自托管 Woodpecker CI（`https://ci.paffpaff.cn`，服务端在 `ubuntuerver`）调度：push 经 webhook 即时触发，4090 自己拉取、构建并直接发布，iOS 与微信上传由 Mac 上的 agent 执行。GitHub Actions 在 Lula 仓库已禁用、自托管 runner 已注销。进度以 `pnpm ci:status`、Woodpecker 网页和各服务实际版本为准，发布规则由 Lula 根 AGENTS.md 和局域网发布指南维护。
+- Lula / PaffPaff 的 master 构建和发布由自托管 Woodpecker CI（`https://ci.paffpaff.cn`）调度。Linux 构建在 `ubuntuerver`（4090），iOS 在 Mac。小程序按提交的 `.woodpecker/miniapp.yaml` 的 host 标签执行，4090 使用 miniprogram-ci 直传开发版，旧版由 Mac 开发者工具上传。GitHub Actions 在 Lula 仓库已禁用。进度以 `pnpm ci:status` 和各服务实际版本为准，发布规则由 Lula 根 AGENTS.md 和局域网发布指南维护。
 
 <!-- LAN_4090_POLICY_END -->
